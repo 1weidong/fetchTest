@@ -1,4 +1,5 @@
-import type { UseFetchOptions } from 'nuxt/app'
+import type { NuxtError, UseFetchOptions } from 'nuxt/app'
+import type { AvailableRouterMethod } from 'nitropack/types'
 import type { MaybeRefOrGetter } from 'vue'
 import { toValue, computed } from 'vue'
 import type { ApiTarget } from '~/types/api'
@@ -27,7 +28,14 @@ export function useApiFetch<T>(
     () => `api:${target}:${toValue(key)}`,
   )
 
-  return useFetch<T>(url, {
+  // 外部 API 的响应由调用者指定，避免 Nuxt 对 void 响应的条件类型影响泛型推导。
+  return useFetch<
+    T,
+    NuxtError<unknown>,
+    string,
+    AvailableRouterMethod<string> | Uppercase<AvailableRouterMethod<string>>,
+    T
+  >(url, {
     ...fetchOptions,
     key: asyncKey,
     $fetch: client,

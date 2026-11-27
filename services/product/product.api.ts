@@ -1,5 +1,3 @@
-import type { $Fetch } from 'ofetch'
-
 import { productEndpoints } from '~/services/endpoints/product'
 
 import {
@@ -17,7 +15,7 @@ import type {
   ProductInterestResponse,
 } from '~/types/product'
 
-export function createProductApi(http: $Fetch) {
+export function createProductApi(http: typeof globalThis.$fetch) {
   const endpoint = productEndpoints
 
   return {
