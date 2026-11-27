@@ -1,101 +1,72 @@
 <script setup lang="ts">
-import { useProductApi } from '~/services/product'
+import { useProductList } from '~/composables/queries/useProductList'
 
-const productApi = useProductApi()
 const page = ref(1)
 const pageSize = 2
 
-const {
-  data,
-  status,
-  error,
-  refresh,
-} = await useAsyncData(
-  () => `products-${page.value}-${pageSize}`,
-  () => productApi.getList({
-    page: page.value,
-    pageSize,
-  }),
-  {
-    watch: [page],
-    default: () => ({
-      list: [],
-      total: 0,
-      page: 1,
-      pageSize,
-    }),
-  },
-)
+const { data, status, error, refresh } = await useProductList(page, pageSize)
 
-const products = computed(
-  () => data.value?.list ?? [],
-)
+const products = computed(() => data.value?.list ?? [])
 
-function nextPage() {
-    page.value++
-}
+const totalPages = computed(() =>
+  Math.ceil((data.value?.total ?? 0) / pageSize),
+)
 
 function previousPage() {
-    if (page.value > 1) {
-        page.value--
-    }
+  if (page.value > 1) {
+    page.value--
+  }
 }
 
-useSeoMeta({
-    title: '商品列表'
-})
+function nextPage() {
+  if (page.value < totalPages.value) {
+    page.value++
+  }
+}
 </script>
 
 <template>
-  <div class="mx-auto max-w-4xl p-6">
+  <main class="mx-auto max-w-4xl p-6">
     <h1 class="mb-6 text-2xl font-bold">商品列表</h1>
 
-    <p v-if="status === 'pending' || status === 'idle'">
-        加载中...
-    </p>
+    <p v-if="status === 'pending'">加载中...</p>
 
-    <div v-if="status === 'error'" class="text-red-600">
-        加载失败: {{ error?.message }}
+    <div v-else-if="error">
+      <p class="text-red-600">
+        {{ error.message }}
+      </p>
 
-        <button @click="refresh()">
-            重试
-        </button>
+      <button @click="refresh()">重试</button>
     </div>
 
     <template v-else>
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <NuxtLink
-                v-for="product in products"
-                :key="product.id"
-                :to="`/products/${product.id}`"
-                class="rounded-lg border p-4"
-            >
-                <h2 class="font-bold">{{ product.name }}</h2>
-                <p>¥{{ product.price }}</p>
-                <p class="text-sm text-gray-500">
-                    库存：{{ product.stock }}
-                </p>
-            </NuxtLink>
-        </div>
-        <div class="mt-6 flex items-center gap-4">
-            <button
-            :disabled="page <= 1"
-            @click="previousPage"
-            >
-            上一页
-            </button>
+      <div class="grid gap-4">
+        <NuxtLink
+          v-for="product in products"
+          :key="product.id"
+          :to="`/products/${product.id}`"
+          class="rounded border p-4"
+        >
+          <h2 class="font-semibold">
+            {{ product.name }}
+          </h2>
 
-            <span>第 {{ page }} 页</span>
+          <p>¥{{ product.price }}</p>
+          <p>库存：{{ product.stock }}</p>
+        </NuxtLink>
+      </div>
 
-            <button
-            :disabled="page * pageSize >= (data?.total ?? 0)"
-            @click="nextPage"
-            >
-            下一页
-            </button>
-        </div>
+      <div class="mt-6 flex items-center gap-4">
+        <button :disabled="page <= 1" @click="previousPage">上一页</button>
+
+        <span> 第 {{ page }} / {{ totalPages }} 页 </span>
+
+        <button :disabled="page >= totalPages" @click="nextPage">下一页</button>
+
+        <button @click="refresh()">刷新</button>
+      </div>
     </template>
-  </div>
+  </main>
 </template>
 
 <style scoped lang="scss"></style>

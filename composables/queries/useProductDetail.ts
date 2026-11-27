@@ -1,0 +1,22 @@
+import type { MaybeRefOrGetter } from "vue"
+
+import { productEndpoints } from "~/services/endpoints/product"
+import { ProductSchema } from "~/services/product/product.schema"
+import type { Product } from "~/types/product"
+
+export function useProductDetail(id: MaybeRefOrGetter<number>) {
+  const endpoint = productEndpoints
+
+  const productId = computed(() => toValue(id))
+
+  const url = computed(() => endpoint.detail(productId.value))
+
+  const key = computed(() => `product:detail:${productId.value}`)
+
+  return useApiFetch<Product>(endpoint.target, url, {
+    key,
+    dedupe: "cancel",
+
+    transform: (response) => ProductSchema.parse(response),
+  })
+}

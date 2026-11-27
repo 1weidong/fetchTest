@@ -1,37 +1,63 @@
 <script setup lang="ts">
-import type { Product } from '~/types/product'
+import { useProductActions } from "~/composables/mutations/useProductActions"
+import { useProductDetail } from "~/composables/queries/useProductDetail"
 
 const route = useRoute()
 
 const productId = computed(() => {
-    const id = route.params.id
-    return Array.isArray(id) ? id[0] : id
+  const rawId = route.params.id
+
+  const id = Number(rawId)
+
+  if (typeof rawId !== "string" || !Number.isSafeInteger(id) || id <= 0) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: "Invalid product ID",
+    })
+  }
+
+  return id
 })
 
+// GET：使用 useApiFetch
 const {
   data: product,
   status,
   error,
-  refresh
-} = useApiFetch<Product>(`/api/products/${toValue(productId)}`)
+  refresh,
+} = await useProductDetail(productId)
 
-useSeoMeta({
-    title: product.value?.name ?? '商品详情',
-    description: product.value?.description ?? '',
-})
+const { submitting, error: actionError, registerInterest } = useProductActions()
+
+const submitMessage = ref("")
+
+async function handleInterest() {
+  submitMessage.value = ""
+
+  try {
+    const result = await registerInterest(productId.value)
+
+    if (result) {
+      submitMessage.value = result.message
+    }
+  } catch {
+    // 错误已经由 useProductActions 保存
+  }
+}
 </script>
 
 <template>
-  <div class="p-6">
-    <p v-if="status === 'pending'">
-      正在获取商品...
-    </p>
+  <main class="mx-auto max-w-4xl p-6">
+    <NuxtLink to="/products"> 返回商品列表 </NuxtLink>
+
+    <p v-if="status === 'pending'">正在加载商品...</p>
 
     <div v-else-if="error">
-      <p>商品获取失败：{{ error.message }}</p>
-      <button @click="refresh()">
-        重试
-      </button>
+      <h1 class="text-xl font-bold">商品获取失败</h1>
+
+      <p>{{ error.message }}</p>
+
+      <button @click="refresh()">重试</button>
     </div>
 
     <div v-else-if="product">
@@ -40,12 +66,24 @@ useSeoMeta({
       </h1>
 
       <p class="mt-4">
-        ¥{{ product.price }}
+        {{ product.description }}
       </p>
 
-      <p>{{ product.description }}</p>
-    </div>
-  </div>
-</template>
+      <p class="mt-4">价格：¥{{ product.price }}</p>
 
-<style scoped lang="scss"></style>
+      <p>库存：{{ product.stock }}</p>
+
+      <button :disabled="submitting" @click="handleInterest">
+        {{ submitting ? "提交中..." : "关注商品" }}
+      </button>
+
+      <p v-if="submitMessage">
+        {{ submitMessage }}
+      </p>
+
+      <p v-if="actionError">
+        {{ actionError.message }}
+      </p>
+    </div>
+  </main>
+</template>

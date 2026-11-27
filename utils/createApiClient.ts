@@ -1,4 +1,4 @@
-import type { $Fetch } from 'ofetch'
+import { assertApiBaseURL, assertApiPath } from "./api-security"
 
 export interface ApiClientOptions {
   baseURL: string
@@ -8,59 +8,41 @@ export interface ApiClientOptions {
 export function createApiClient({
   baseURL,
   sessionCookie,
-}: ApiClientOptions): $Fetch {
+}: ApiClientOptions) {
+  const trustedBaseURL = assertApiBaseURL(baseURL)
+
   return $fetch.create({
-    baseURL,
-
-    // 浏览器按 Cookie 策略携带凭据
-    credentials: 'include',
-
-    // 请求超时时间
+    baseURL: trustedBaseURL,
+    credentials: "include",
     timeout: 10_000,
-
-    // 默认不自动重试
     retry: 0,
+    redirect: "error",
 
-    // 禁止自动跟随重定向
-    redirect: 'error',
+    onRequest({ request, options }) {
+      // 强制使用初始化时批准的地址
+      assertApiPath(request)
 
-    onRequest({ options }) {
-      options.headers.set(
-        'Accept',
-        'application/json',
-      )
+      options.baseURL = trustedBaseURL
+      options.credentials = "include"
+      options.redirect = "error"
+      options.retry = 0
 
-      options.headers.set(
-        'X-App-Client',
-        'nuxt3-demo',
-      )
+      options.headers.set("Accept", "application/json")
+      options.headers.set("X-App-Client", "nuxt3-demo")
 
+      // SSR：只发送当前请求允许的 Session
       if (import.meta.server) {
-        // 不信任调用方自行传入的 Cookie
-        options.headers.delete('Cookie')
+        options.headers.delete("Cookie")
 
         if (sessionCookie) {
-          options.headers.set(
-            'Cookie',
-            sessionCookie,
-          )
+          options.headers.set("Cookie", sessionCookie)
         }
-      }
-    },
-
-    onRequestError({ error }) {
-      if (import.meta.dev) {
-        console.error('[API Request Error]', error)
       }
     },
 
     onResponseError({ response }) {
       if (import.meta.dev) {
-        console.warn(
-          '[API Response Error]',
-          response.status,
-          response.statusText,
-        )
+        console.warn("[API]", response.status)
       }
     },
   })
