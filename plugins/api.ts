@@ -1,34 +1,56 @@
+import { getCookie } from 'h3'
+import { createApiBaseUrls } from '~/utils/api-config'
+import { createApiClient } from '~/utils/createApiClient'
+
+const SESSION_COOKIE_NAME = 'demo-token'
+
 export default defineNuxtPlugin(() => {
     const config = useRuntimeConfig()
 
-    const createClient = (baseURL: string) => {
-        return $fetch.create({
-            baseURL,
-            timeout: 10000,
+    const baseUrls = createApiBaseUrls({
+        main: config.public.mainApiBase,
+        catalog: config.public.catalogApiBase,
+        pricing: config.public.pricingApiBase
+    })
 
-            onRequest({ options}) {
-                options.headers.set(
-                    'X-App-Environment',
-                    config.public.appEnv || 'development',
-                )
-            },
+    let sessionCookie: string | undefined
 
-            onResponseError({ response }) {
-                if (import.meta.dev) {
-                    console.warn(
-                        '[API Error]',
-                        response.status,
-                        response.statusText,
-                    )
-                }
-            },
-        })
+    if (import.meta.server) {
+        const event = useRequestEvent()
+
+        if (event) {
+            const session = getCookie(
+                event,
+                SESSION_COOKIE_NAME
+            )
+
+            if (session) {
+                sessionCookie =
+                    `${SESSION_COOKIE_NAME}=${encodeURIComponent(session)}`
+            }
+        }
+    }
+
+    const clients = {
+        main: createApiClient({
+            baseURL: baseUrls.main,
+            sessionCookie
+        }),
+        
+        catalog: createApiClient({
+        baseURL: baseUrls.catalog,
+        sessionCookie,
+        }),
+
+        pricing: createApiClient({
+        baseURL: baseUrls.pricing,
+        sessionCookie,
+        }),
     }
 
     return {
         provide: {
-            api: createClient(config.public.apiBase),
-            catalogApi: createClient(config.public.catalogApiBase)
+            apiClients: clients
         }
     }
 })

@@ -27,9 +27,11 @@ export default defineNuxtConfig({
     apiSecret: '',
 
     public: {
-      appEnv: '',
-      apiBase: '/api',
+      appEnv: 'development',
+
+      mainApiBase: '/api',
       catalogApiBase: '/api',
+      pricingApiBase: '/api',
     }
   },
 
