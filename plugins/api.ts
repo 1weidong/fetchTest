@@ -31,7 +31,7 @@ export default defineNuxtPlugin(() => {
         }
     }
 
-    const clients = {
+    const apiClients = {
         main: createApiClient({
             baseURL: baseUrls.main,
             sessionCookie
@@ -50,7 +50,7 @@ export default defineNuxtPlugin(() => {
 
     return {
         provide: {
-            apiClients: clients
+            apiClients
         }
     }
 })

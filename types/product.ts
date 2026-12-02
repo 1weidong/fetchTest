@@ -22,3 +22,15 @@ export type ProductInterest =
 
 export type ProductInterestResponse =
   z.infer<typeof ProductInterestResponseSchema>
+
+export type ProductSort = 
+  | 'default'
+  | 'price-asc'
+  | 'price-desc'
+
+export interface ProductListFilters {
+  page: number
+  pageSize: number
+  q: string
+  sort: ProductSort
+}

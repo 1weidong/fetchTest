@@ -1,6 +1,4 @@
 <script setup lang="ts">
-const page = ref(1)
-
 const { apiBase } = useProjectConfig()
 const { appEnv, isProd } = useProjectEnv()
 

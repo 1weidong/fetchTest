@@ -1,3 +1,4 @@
+import type { ApiHttpClient } from '~/types/api-client'
 import { productEndpoints } from '~/services/endpoints/product'
 
 import {
@@ -15,7 +16,7 @@ import type {
   ProductInterestResponse,
 } from '~/types/product'
 
-export function createProductApi(http: typeof globalThis.$fetch) {
+export function createProductApi(http: ApiHttpClient) {
   const endpoint = productEndpoints
 
   return {

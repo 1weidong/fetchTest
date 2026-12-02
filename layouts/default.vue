@@ -7,6 +7,7 @@
             <NuxtLink to="/">首页</NuxtLink>
             <NuxtLink to="/products">商品列表</NuxtLink>
             <NuxtLink to="/account">用户中心</NuxtLink>
+            <CartCount />
         </nav>
     </header>
     <main>
