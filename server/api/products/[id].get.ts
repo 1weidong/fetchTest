@@ -1,27 +1,37 @@
-import { mockProducts } from '../../utils/mock-products'
+import { getRouterParam, setResponseHeader } from 'h3'
+import { getCachedProductDetail } from '../../utils/product-cache'
 
-export default defineEventHandler((event) => {
+export default defineEventHandler(async (event) => {
+    const rawId = getRouterParam(event, 'id')
 
-    if (import.meta.dev) {
-        console.info('[ssr lab] product detail api executed')
-    }
-
-    const id = Number(getRouterParam(event, 'id'))
-    if (!Number.isInteger(id) || id <= 0) {
+    if (!rawId || !/^[1-9]\d*$/.test(rawId)) {
         throw createError({
             statusCode: 400,
             statusMessage: 'Invalid product ID'
         })
     }
 
-    const product = mockProducts.find((p) => p.id === id)
-
-    if (!product) {
+    const id = Number(rawId)
+    if (!Number.isInteger(id)) {
         throw createError({
-            statusCode: 404,
-            statusMessage: 'Product not found'
+            statusCode: 400,
+            statusMessage: 'Invalid product ID'
         })
     }
 
-    return product
+    if (import.meta.dev) {
+        const keys = await useStorage('cache').getKeys()
+
+        console.info('[Cache Lab] Cache keys:', keys)
+
+        const entry = await useStorage('cache').getItem(
+            'catalog:productDetailV1:1.json',
+        )
+
+        console.info('[Cache Lab] Cache entry:', entry)
+    }
+
+    setResponseHeader(event, 'Cache-Control', 'no-store')
+
+    return await getCachedProductDetail(event, id)
 })
