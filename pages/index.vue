@@ -27,6 +27,12 @@ const title = ref("Nuxt 3 工程化实践")
       >
         About
       </NuxtLink>
+      <NuxtLink
+        to="/debug/async-cache"
+        class="mt-6 inline-block rounded-lg bg-brand-500 px-6 py-3 text-white hover:bg-brand-600"
+      >
+        Async Cache
+      </NuxtLink>
     </div>
   </main>
 </template>

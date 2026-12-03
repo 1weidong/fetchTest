@@ -19,6 +19,20 @@ const productId = computed(() => {
   return id
 })
 
+if (import.meta.dev) {
+  const environment = import.meta.server
+    ? 'SSR'
+    : 'CLIENT'
+
+  console.info(
+    `[SSR Lab] Product page setup: ${environment}`,
+  )
+
+  onMounted(() => {
+    console.info('[SSR Lab] Product page mounted')
+  })
+}
+
 // GET：使用 useApiFetch
 const {
   data: product,
@@ -84,6 +98,11 @@ async function handleInterest() {
       <p v-if="actionError">
         {{ actionError.message }}
       </p>
+
+      <ProductCachedSummary
+        :key="productId"
+        :product-id="productId"
+      />
     </div>
   </main>
 </template>

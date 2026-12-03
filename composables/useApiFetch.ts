@@ -3,6 +3,7 @@ import type { AvailableRouterMethod } from 'nitropack/types'
 import type { MaybeRefOrGetter } from 'vue'
 import { toValue, computed } from 'vue'
 import type { ApiTarget } from '~/types/api'
+import { createApiDataKey } from '~/utils/api-data-key'
 
 type ApiFetchOptions<T> = Omit<
   UseFetchOptions<T>,
@@ -24,8 +25,8 @@ export function useApiFetch<T>(
 
   const { key, ...fetchOptions } = options
 
-  const asyncKey = computed(
-    () => `api:${target}:${toValue(key)}`,
+  const scopedKey = computed(() =>
+    createApiDataKey(target, toValue(key)),
   )
 
   // 外部 API 的响应由调用者指定，避免 Nuxt 对 void 响应的条件类型影响泛型推导。
@@ -37,7 +38,7 @@ export function useApiFetch<T>(
     T
   >(url, {
     ...fetchOptions,
-    key: asyncKey,
+    key: scopedKey,
     $fetch: client,
   })
 }

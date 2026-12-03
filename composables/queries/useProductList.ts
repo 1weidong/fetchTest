@@ -1,7 +1,11 @@
 import type { MaybeRefOrGetter } from 'vue'
 
 import { productEndpoints } from '~/services/endpoints/product'
+
+import { productQueryKeys } from '~/services/product/product.keys'
+
 import { ProductListSchema } from '~/services/product/product.schema'
+
 import type { ProductListResponse, ProductListFilters } from '~/types/product'
 
 export function useProductList(
@@ -20,18 +24,7 @@ export function useProductList(
         }
     })
 
-    const key = computed(() => {
-        const { page, pageSize, q, sort } = query.value
-
-        return [
-            'products',
-            'list',
-            page,
-            pageSize,
-            sort,
-            encodeURIComponent(q),
-        ].join(':')
-    })
+    const key = computed(() => productQueryKeys.list(toValue(query)),)
 
     return useApiFetch<ProductListResponse>(
         endPoint.target,
