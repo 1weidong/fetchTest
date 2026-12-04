@@ -13,8 +13,13 @@ const QuerySchema = z.object({
   ])
 })
 
-export default defineEventHandler(
+export default defineCachedEventHandler(
   (event): ProductListResponse => {
+
+    if (import.meta.dev) {
+      console.info('[Cache Lab] 商品列表 Handler 执行')
+    }
+
     const query = getQuery(event)
 
     const parsed = QuerySchema.safeParse({
@@ -59,5 +64,19 @@ export default defineEventHandler(
         page,
         pageSize
     }
+  },
+  {
+    group: 'catalog',
+    name: 'productListResponseV1',
+
+    maxAge: 60,
+    swr: true,
+
+    varies: [],
+
+  //   shouldBypassCache: event => {
+  //     return import.meta.dev
+  //       && getHeader(event, 'x-debug-bypass') === '1'
+  //   }
   }
 )
