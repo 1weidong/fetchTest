@@ -23,6 +23,12 @@ async function handleLogout() {
     })
   }
 }
+
+
+const {
+  epoch,
+  transitioning,
+} = usePrivateDataScope()
 </script>
 
 <template>
@@ -32,6 +38,11 @@ async function handleLogout() {
     <p v-if="user">
       欢迎，{{ user.displayName }}
     </p>
+
+    <AccountProfileQuery
+      v-if="userStore.isLoggedIn && !transitioning"
+      :key="epoch"
+    />
 
     <button
       :disabled="pending"

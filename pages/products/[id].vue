@@ -2,7 +2,7 @@
 import { useProductActions } from "~/composables/mutations/useProductActions"
 import { useProductDetail } from "~/composables/queries/useProductDetail"
 
-const { setCurrency } = useCurrency()
+const { currency, setCurrency } = useCurrency()
 
 const route = useRoute()
 

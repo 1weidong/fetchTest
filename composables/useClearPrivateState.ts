@@ -10,9 +10,12 @@ export function useClearPrivateState() {
 
     // 清理用户专属异步数据
     clearNuxtData((key) =>
-      key.startsWith('account:')
-      || key.startsWith('orders:')
-      || key.startsWith('user:')
+      isPrivateDataKey(key)
+        || key.startsWith('api:main:orders:')
+        || key.startsWith('api:main:account:')
+        || key.startsWith('orders:')
+        || key.startsWith('account:')
+        || key.startsWith('user:'),
     )
 
     // 清理游客购物车快照

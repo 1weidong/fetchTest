@@ -22,7 +22,8 @@ export function createAuthApi(http: ApiHttpClient) {
                 authEndpoints.currentUser,
                 {
                     method: 'GET',
-                    signal
+                    signal,
+                    cache: 'no-store',
                 }
             )
 
