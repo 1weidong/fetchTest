@@ -39,9 +39,23 @@ export default defineEventHandler(async (event) => {
 
     const { productId, currency } = result.data
 
-    return getCachedProductPrice(
+    const start = performance.now()
+
+    const price = await getCachedProductPrice(
         event,
         productId,
         currency,
     )
+
+    const duration = performance.now() - start
+
+    if (import.meta.dev) {
+        setResponseHeader(
+            event,
+            'Server-Timing',
+            `pricing;dur=${duration.toFixed(2)}`,
+        )
+    }
+
+    return price
 })

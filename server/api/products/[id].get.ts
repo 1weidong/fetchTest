@@ -1,4 +1,10 @@
-import { getRouterParam, setResponseHeader } from 'h3'
+import { createHash } from 'node:crypto'
+import {
+    getRequestHeader,
+    getRouterParam,
+    sendNoContent,
+    setResponseHeaders,
+} from 'h3'
 import { getCachedProductDetail } from '../../utils/product-cache'
 
 export default defineEventHandler(async (event) => {
@@ -31,7 +37,25 @@ export default defineEventHandler(async (event) => {
         console.info('[Cache Lab] Cache entry:', entry)
     }
 
-    setResponseHeader(event, 'Cache-Control', 'no-store')
+    const product = await getCachedProductDetail(event, id)
+    const digest = createHash('sha256')
+        .update(JSON.stringify(product))
+        .digest('hex')
+    const tag = `"${digest}"`
 
-    return await getCachedProductDetail(event, id)
+    setResponseHeaders(event, {
+        ETag: `W/${tag}`,
+        'Cache-Control': 'no-cache',
+    })
+
+    const ifNoneMatch = getRequestHeader(event, 'If-None-Match')?.trim()
+    const matchesTag = ifNoneMatch
+        ?.split(',')
+        .some(candidate => candidate.trim().replace(/^W\//, '') === tag)
+
+    if (ifNoneMatch === '*' || matchesTag) {
+        return sendNoContent(event, 304)
+    }
+
+    return product
 })

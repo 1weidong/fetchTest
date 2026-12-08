@@ -24,7 +24,7 @@ export function useProductPrice(
             query: {
                 currency
             },
-            cache: 'no-store',
+            deep: false,
 
             dedupe: 'cancel',
 

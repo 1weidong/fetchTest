@@ -77,7 +77,7 @@ async function handleInterest() {
     </div>
 
     <div v-else-if="product">
-      <h1 class="text-2xl font-bold">
+      <h1 class="text-2xl font-bold" data-testid="product-title">
         {{ product.name }}
       </h1>
 
