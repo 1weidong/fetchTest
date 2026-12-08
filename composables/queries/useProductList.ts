@@ -32,6 +32,7 @@ export function useProductList(
         {
             key,
             query,
+            deep: false,
             dedupe: 'cancel',
 
             transform: response => 

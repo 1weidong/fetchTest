@@ -22,6 +22,7 @@ export function useProductDetail(
 
   return useApiFetch<Product>(endpoint.target, url, {
     key,
+    deep: false,
     dedupe: "cancel",
 
     transform: (response) => ProductSchema.parse(response),

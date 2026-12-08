@@ -1,7 +1,13 @@
-import { getCookie } from 'h3'
+import { getCookie, setResponseHeader } from 'h3'
 
 export default defineEventHandler((event) => {
     const session = getCookie(event, 'demo-token')
+
+    setResponseHeader(
+        event,
+        'Cache-Control',
+        'private, no-store',
+    )
 
     // 仅用于开发训练
     if(

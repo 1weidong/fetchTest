@@ -2,6 +2,8 @@
 import { useProductActions } from "~/composables/mutations/useProductActions"
 import { useProductDetail } from "~/composables/queries/useProductDetail"
 
+const { currency, setCurrency } = useCurrency()
+
 const route = useRoute()
 
 const productId = computed(() => {
@@ -75,7 +77,7 @@ async function handleInterest() {
     </div>
 
     <div v-else-if="product">
-      <h1 class="text-2xl font-bold">
+      <h1 class="text-2xl font-bold" data-testid="product-title">
         {{ product.name }}
       </h1>
 
@@ -83,7 +85,25 @@ async function handleInterest() {
         {{ product.description }}
       </p>
 
-      <p class="mt-4">价格：¥{{ product.price }}</p>
+      <div class="flex gap-3">
+        <button @click="setCurrency('USD')">
+          USD
+        </button>
+
+        <button @click="setCurrency('CNY')">
+          CNY
+        </button>
+
+        <button @click="setCurrency('EUR')">
+          EUR
+        </button>
+      </div>
+
+      <ProductPricePanel
+        :key="`${productId}:${currency}`"
+        :product-id="productId"
+        :currency="currency"
+      />
 
       <p>库存：{{ product.stock }}</p>
 

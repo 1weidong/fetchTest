@@ -6,8 +6,10 @@ import { useCartStore } from '~/stores/cart'
 export function useAuthActions() {
   const userStore = useUserStore()
   const cartStore = useCartStore()
+  
 
   const { clearPrivateClientState } = useClearPrivateState()
+  const privateScope = usePrivateDataScope()
 
   const authApi = createAuthApi(
     useApiClient(authEndpoints.target),
@@ -17,6 +19,10 @@ export function useAuthActions() {
   const error = shallowRef<Error | null>(null)
 
   async function login() {
+    if (!privateScope.begin()) {
+      return
+    }
+
     if (pending.value) return false
 
     pending.value = true
@@ -51,10 +57,14 @@ export function useAuthActions() {
       return false
     } finally {
       pending.value = false
+      privateScope.finish()
     }
   }
 
   async function logout() {
+    if (!privateScope.begin()) {
+      return
+    }
     if (pending.value) return false
 
     pending.value = true
@@ -89,6 +99,7 @@ export function useAuthActions() {
       return false
     } finally {
       pending.value = false
+      privateScope.finish()
     }
   }
 
