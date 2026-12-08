@@ -1,5 +1,17 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import tailwindcss from '@tailwindcss/vite'
+
+const privateRouteRules = {
+  cache: false,
+  swr: false,
+  isr: false,
+  prerender: false,
+
+  headers: {
+    'cache-control': 'private, no-store',
+  },
+} as const
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
 
@@ -48,5 +60,36 @@ export default defineNuxtConfig({
     plugins: [
       tailwindcss(),
     ]
-  }
+  },
+
+  routeRules: {
+    '/': privateRouteRules,
+
+    '/products': privateRouteRules,
+    '/products/**': privateRouteRules,
+
+    '/account': privateRouteRules,
+    '/account/**': privateRouteRules,
+
+    '/login': privateRouteRules,
+    '/login/**': privateRouteRules,
+
+    '/cart': {
+      ...privateRouteRules,
+      ssr: false,
+    },
+
+    '/cart/**': {
+      ...privateRouteRules,
+      ssr: false,
+    },
+
+    '/api/auth/**': privateRouteRules,
+
+    '/api/orders': privateRouteRules,
+    '/api/orders/**': privateRouteRules,
+
+    '/_payload.json': privateRouteRules,
+    '/_payload.js': privateRouteRules,
+  },
 })
