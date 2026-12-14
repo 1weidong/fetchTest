@@ -1,6 +1,7 @@
 {
   "vetur.validation.script": false,
   "cSpell.words": [
+    "dedupe",
     "Nuxt",
     "ofetch",
     "Pinia"
